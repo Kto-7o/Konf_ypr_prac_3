@@ -1,0 +1,18 @@
+# Build and runtime outputs
+build/
+out/
+*.jar
+*.class
+*.bin
+dump*.json
+# IDE and system files
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
+# Archives and caches
+*.zip
+*.rar
+.gradle/
+
