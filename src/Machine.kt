@@ -28,8 +28,15 @@ class Machine(program: ByteArray) {
             Command.LOAD -> registers[b] = c
             Command.READ -> registers[c] = read(b)
             Command.WRITE -> write(b, registers[c])
-            Command.NOT -> error("NOT is not implemented at stage 3")
+            Command.NOT -> executeNot(b, c, instruction.operands[2].toInt())
         }
+    }
+
+    /** Applies 32-bit bitwise complement to memory[register[D] + B]. */
+    private fun executeNot(offset: Int, destination: Int, source: Int) {
+        val address = registers[source].toLong() + offset
+        require(address in 0 until memory.size.toLong()) { "Invalid source address: $address" }
+        write(registers[destination], read(address.toInt()).inv())
     }
 
     private fun read(address: Int): Int {

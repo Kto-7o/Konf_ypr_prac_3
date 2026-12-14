@@ -68,7 +68,17 @@ private fun testUnifiedMemory() {
     check(runCatching { machine.dump(100, 99) }.isFailure)
 }
 
+private fun testNot() {
+    val program = Assembler.read(File("examples/not.asm"))
+    val machine = Machine(MachineCode.encode(program))
+    machine.run()
+    check(machine.dump(512, 512) == "{\n  \"512\": -43\n}\n")
+    val invalid = Assembler.parse("LOAD 0, -1\nNOT 0, 0, 0")
+    check(runCatching { Machine(MachineCode.encode(invalid)).run() }.isFailure)
+}
+
 fun main() {
+    testNot()
     testCopy()
     testDecoder()
     testUnifiedMemory()
