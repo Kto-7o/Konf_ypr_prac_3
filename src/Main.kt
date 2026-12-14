@@ -25,7 +25,11 @@ private fun assemble(args: List<String>) {
     val test = args.size == ASSEMBLE_TEST_ARGS
     require(!test || args.last() == "--test") { usage() }
     val instructions = Assembler.read(File(args.first()))
-    if (test) instructions.forEach { println(it.fields()) }
-    else println("Parsed instructions: ${instructions.size}")
+    val bytes = MachineCode.encode(instructions)
+    File(args[1]).writeBytes(bytes)
+    println("Binary size: ${bytes.size} bytes")
+    if (test) instructions.forEach {
+        println(MachineCode.hex(MachineCode.encode(listOf(it))))
+    }
 }
 

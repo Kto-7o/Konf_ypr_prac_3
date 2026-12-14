@@ -26,7 +26,20 @@ private fun testInvalidInput() {
     check(runCatching { Assembler.parse("UNKNOWN 1") }.isFailure)
 }
 
+private fun testEncoding() {
+    val program = Assembler.read(File("examples/spec.asm"))
+    val expected = listOf(
+        "0x43, 0x39, 0x01, 0x00, 0x00",
+        "0xA6, 0x97, 0x00",
+        "0xC1, 0x40, 0x05",
+        "0x08, 0x06, 0x88, 0x0C"
+    )
+    val actual = program.map { MachineCode.hex(MachineCode.encode(listOf(it))) }
+    check(actual == expected)
+}
+
 fun main() {
+    testEncoding()
     testFields()
     testParser()
     testInvalidInput()
