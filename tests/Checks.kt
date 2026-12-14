@@ -77,7 +77,30 @@ private fun testNot() {
     check(runCatching { Machine(MachineCode.encode(invalid)).run() }.isFailure)
 }
 
+private fun testVector(file: String, expected: List<Int>) {
+    val machine = Machine(MachineCode.encode(Assembler.read(File(file))))
+    machine.run()
+    val json = expected.mapIndexed { index, value ->
+        "  \"${600 + index}\": $value"
+    }.joinToString(",\n", "{\n", "\n}\n")
+    check(machine.dump(600, 606) == json)
+    val original = expected.mapIndexed { index, value ->
+        "  \"${500 + index}\": ${value.inv()}"
+    }.joinToString(",\n", "{\n", "\n}\n")
+    check(machine.dump(500, 506) == original)
+}
+
+private fun testVectors() {
+    testVector("examples/vector1.asm", listOf(-1, -2, -3, -4, -5, -6, -7))
+    testVector("examples/vector2.asm", listOf(0, 1, 2, -18, 41, -100, -1))
+    testVector(
+        "examples/vector3.asm",
+        listOf(-2147483648, 2147483647, -256, -257, -65536, -65537, -1431655766)
+    )
+}
+
 fun main() {
+    testVectors()
     testNot()
     testCopy()
     testDecoder()
