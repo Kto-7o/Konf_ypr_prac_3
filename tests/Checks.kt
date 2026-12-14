@@ -38,7 +38,40 @@ private fun testEncoding() {
     check(actual == expected)
 }
 
+private fun testCopy() {
+    val machine = Machine(MachineCode.encode(Assembler.read(File("examples/copy.asm"))))
+    machine.run()
+    val expected = "{\n  \"512\": 12,\n  \"513\": -34,\n  \"514\": 0,\n" +
+        "  \"515\": 2147483647\n}\n"
+    check(machine.dump(512, 515) == expected)
+}
+
+private fun testDecoder() {
+    val source = Assembler.read(File("examples/spec.asm"))
+    val binary = MachineCode.encode(source)
+    val memory = binary.map { it.toInt() and BYTE_MASK }.toIntArray()
+    var address = 0
+    source.forEach { expected ->
+        val actual = MachineCode.decode(memory, address, memory.size)
+        check(actual == expected)
+        address += actual.command.bytes
+    }
+    check(runCatching { Machine(byteArrayOf(3)).run() }.isFailure)
+    check(runCatching { Machine(byteArrayOf(7)).run() }.isFailure)
+}
+
+private fun testUnifiedMemory() {
+    val program = Assembler.parse("READ 0, 0\nWRITE 100, 0")
+    val machine = Machine(MachineCode.encode(program))
+    machine.run()
+    check(machine.dump(100, 100) == "{\n  \"100\": 6\n}\n")
+    check(runCatching { machine.dump(100, 99) }.isFailure)
+}
+
 fun main() {
+    testCopy()
+    testDecoder()
+    testUnifiedMemory()
     testEncoding()
     testFields()
     testParser()
